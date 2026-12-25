@@ -6,4 +6,5 @@ const app = readdirSync(new URL('src/', d)).filter(n => n.endsWith('.js')).sort(
 const html = R('src/seite.html')
   .replace('/*SCHRIFT*/', () => f('Caveat', 500, 'caveat-latin-500-normal.woff2') + f('Caveat', 700, 'caveat-latin-700-normal.woff2') + f('Berkshire Swash', 400, 'berkshire-swash-latin-400-normal.woff2'))
   .replace('/*THREE*/', () => R('lib/three-lib.min.js').replace(/<\/script/g, '<\\/script')).replace('/*APP*/', () => app);
-writeFileSync(new URL('Weihnachtskarte.html', d), html); console.log('Weihnachtskarte.html', (html.length / 1024 | 0) + ' KB');
+for (const n of ['Weihnachtskarte.html', 'index.html']) writeFileSync(new URL(n, d), html); // index.html ist die Startseite für GitHub Pages
+ console.log('Weihnachtskarte.html', (html.length / 1024 | 0) + ' KB');
