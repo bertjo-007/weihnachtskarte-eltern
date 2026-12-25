@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Ein Brief für euch</title>
+<meta name="claude:search" content="Interaktive 3D-Weihnachtskarte: Ein Couvert mit rotem Wachssiegel öffnet sich, ein Brief lädt zu einem gemeinsamen Abend ein, danach führt ein Wirbel in eine weihnachtliche Küche, in der sich ein Teigwarenauflauf selbst zubereitet und serviert wird. Animierte Grusskarte, Gutschein, Einladung.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#140a06">
+<style>
+/*SCHRIFT*/
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#140a06;color:#fff6e4;overflow:hidden;overscroll-behavior:none;font:500 24px/1.25 Caveat,cursive;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px}
+button:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+.ueber{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.23,1,.32,1);z-index:2;text-align:center}
+.ueber.an{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#hinweis{font-size:29px;text-shadow:0 2px 14px #000,0 0 3px #000;white-space:nowrap}
+.knopf{padding:9px 30px 12px;border-radius:99px;background:#a3121f;font:400 23px/1.2 "Berkshire Swash",serif;white-space:nowrap;box-shadow:0 10px 30px #0008,inset 0 1px 0 #ff8a7a88,inset 0 -3px 0 #5e0911}
+.knopf:active{filter:brightness(.92)}
+#weiter.an:active{transform:translate(-50%,0) scale(.97);transition-duration:.12s}
+@media(min-width:1000px) and (min-aspect-ratio:3/2){#weiter{left:calc(75% + 16vh);bottom:46vh}}
+#nochmal{transition:transform .16s ease-out}#nochmal:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.knopf:hover{background:#b91826}}
+#schritt{font:400 clamp(25px,3.4vw,38px)/1.15 "Berkshire Swash",serif;width:min(92vw,900px);text-wrap:balance;text-shadow:0 2px 4px #1c0a04,0 3px 22px #1c0a04,0 0 40px #1c0a04;bottom:max(38px,env(safe-area-inset-bottom));pointer-events:none!important}
+#ende{width:min(94vw,760px);bottom:auto;top:max(4.5vh,18px)}
+#ende h1{margin:0 0 6px;font:400 clamp(34px,5.4vw,58px)/1.06 "Berkshire Swash",serif;text-wrap:balance;text-shadow:0 2px 5px #1c0a04,0 4px 30px #1c0a04,0 0 50px #1c0a04}
+#ende p{margin:0 auto 14px;font-size:clamp(25px,2.8vw,32px);max-width:24em;text-wrap:balance;text-shadow:0 1px 4px #1c0a04,0 0 20px #1c0a04}
+#ton{position:fixed;right:12px;top:12px;width:48px;height:48px;padding:12px;border-radius:50%;z-index:3;background:#1c0a0480}
+#ton svg{display:block;width:24px;height:24px;fill:none;stroke:#fff6e4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#laden{position:fixed;inset:0;display:grid;place-content:center;font-size:32px;z-index:4;pointer-events:none;transition:opacity .5s ease;animation:puls 1.6s ease-in-out infinite alternate}
+@keyframes puls{from{opacity:.45}}
+.bereit #laden{opacity:0;animation:none}
+#brieftext{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.notfall #brieftext{position:static;width:auto;height:auto;clip-path:none;padding:8vh 8vw;font-size:28px;max-width:26em;margin:auto}.notfall #bild,.notfall #ton,.notfall .ueber{display:none}
+</style>
+</head>
+<body>
+<canvas id="bild" aria-label="Animierte Weihnachtskarte"></canvas>
+<div id="laden">Die Post ist da …</div>
+<div id="brieftext"></div>
+<button id="hinweis" class="ueber">Tippt auf das Siegel</button>
+<button id="weiter" class="ueber knopf">Was gibt es zu essen?</button>
+<div id="schritt" class="ueber" aria-live="polite"></div>
+<div id="ende" class="ueber"><h1></h1><p></p><button id="nochmal" class="knopf">Nochmals ansehen</button></div>
+<button id="ton" aria-label="Ton ausschalten" aria-pressed="false" data-an="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" data-aus="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<script>
+// ═════════ HIER TEXTE ANPASSEN ═════════
+const KARTE_TEXT = {
+  couvert: 'Für Mama & Papa',
+  titel: ['Liebe Mama,', 'lieber Papa'],
+  text: [
+    'Wir wünschen euch von Herzen eine wunderschöne Weihnacht!',
+    'Dieses Jahr schenken wir euch etwas, das sich nicht einpacken lässt: Zeit miteinander.',
+    'Wir laden euch zu einem gemeinsamen Abend ein. Wir kochen, ihr lehnt euch zurück, und dann geniessen wir ihn zusammen.',
+  ],
+  gruss: 'In Liebe',
+  namen: 'Joshua & Elia',
+  schlussTitel: 'Der Tisch ist für euch gedeckt',
+  schlussText: 'Ihr wählt das Datum, wir kochen. Wir freuen uns auf den Abend mit euch!',
+};
+// ═══════════════════════════════════════
+{ const e = document.querySelector('#brieftext'), p = s => { const q = document.createElement('p'); q.textContent = s; e.append(q); }, X = KARTE_TEXT;
+  p(X.titel.join(' ')); X.text.forEach(p); p(X.gruss + ', ' + X.namen);
+  document.querySelector('#ende h1').textContent = X.schlussTitel; document.querySelector('#ende p').textContent = X.schlussText; }
+</script>
+<script>/*THREE*/</script>
+<script>
+{
+/*APP*/
+}
+</script>
+</body>
+</html>
